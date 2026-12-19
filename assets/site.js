@@ -725,7 +725,7 @@
     if (!link) return;
     link.className = 'brand brand--ready';
     link.setAttribute('aria-label', 'HOB Opportunities, home');
-    link.innerHTML = '<img class="brand-logo" src="/assets/hob-opportunities-logo.png?v=20261113-logo" alt="HOB Opportunities by Hands on Blue">';
+    link.innerHTML = '<img class="brand-logo" src="/assets/hob-opportunities-logo.png?v=20261220-logo2" alt="HOB Opportunities by Hands on Blue">';
   }
 
   function setupNav() {
@@ -768,7 +768,7 @@
         <div class="footer-grid">
           <div>
             <a class="brand footer-brand" href="/">
-              <img class="brand-logo" src="/assets/hob-opportunities-logo-light.png?v=20261113-logo" alt="HOB Opportunities by Hands on Blue">
+              <img class="brand-logo" src="/assets/hob-opportunities-logo-light.png?v=20261220-logo2" alt="HOB Opportunities by Hands on Blue">
             </a>
             <p>Discover opportunities for growth, connected to a healthier blue world.</p>
           </div>
