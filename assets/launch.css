@@ -81,7 +81,6 @@
 }
 
 /* ===== MOBILE (phones) ===== */
-/* ===== MOBILE (phones) ===== */
 @media (max-width: 680px) {
 
   /* Hero */
@@ -274,9 +273,9 @@
     min-height: 160px;
     border-radius: 19px 19px 0 0;
   }
+}
 
-
-  /* ===== Loading & Empty States ===== */
+/* ===== Loading & Empty States ===== */
 .loading-state,
 .empty {
   text-align: center;
@@ -307,7 +306,11 @@
   text-decoration: none;
 }
 
-  .verified-label {
+.empty a:hover {
+  text-decoration: underline;
+}
+
+.verified-label {
   display: flex;
   gap: 12px;
   padding-bottom: 16px;
@@ -339,11 +342,6 @@
   color: #5a707b;
   font-size: 12.5px;
   line-height: 1.5;
-}
-
-.empty a:hover {
-  text-decoration: underline;
-}
 }
 
 
@@ -421,16 +419,6 @@
   color: #fff;
 }
 
-.nav-links a.btn,
-.nav-links a.btn[aria-current="page"] {
-  color: #fff !important;
-  text-decoration: none;
-  box-shadow: none;
-}
-.nav-links a.btn[aria-current="page"] {
-  background: #065f86;
-}
-
 /* Contact HOB nav button: keep text white, darker blue when active */
 .nav-links a.btn,
 .nav-links a.btn[aria-current="page"] {
@@ -454,6 +442,7 @@
   position: relative;
   z-index: 1;
 }
+
 /* ===== HERO REFRESH ===== */
 
 /* 3. Shorter hero, single column (glass card removed) */
@@ -581,7 +570,7 @@
   display: block;
   height: 60px;
   width: 117px;
-  background: url('/assets/hob-opportunities-logo.png?v=20261220-logo2') center / contain no-repeat;
+  background: url('/assets/hob-opportunities-logo.png?v=20261220-logo3') center / contain no-repeat;
 }
 @media (max-width: 680px) {
   .site-header .nav > a[href="/"]:not(.brand--ready)::before { height: 40px; width: 78px; }
