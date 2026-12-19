@@ -121,11 +121,10 @@
           field(r, ['Story','Success Story','Testimonial','Story Text','Content','Description','Outcome','Message','Summary','Excerpt']));
       }
       if (type === 'services') {
-  return data.filter((r) =>
-    field(r, ['Title','Service Name','Name','Service']) &&
-    (field(r, ['Description','Summary','Details','Service Description','Content']) ||
-     field(r, ['URL','Link','Service URL','Website','Booking Link'])));
-}
+        return data.filter((r) =>
+          field(r, ['Title','Service Name','Name','Service']) &&
+          (field(r, ['Description','Summary','Details','Service Description','Content']) || field(r, ['URL','Link','Service URL','Website'])));
+      }
       throw new Error(`Unsupported feed type: ${type}`);
     }
     return data;
@@ -208,9 +207,9 @@
     return preferred;
   }
 
-  function scene(record, extra) {
+  function scene(record, extra, altText) {
     const title = field(record, API_FIELDS.title) || 'Opportunity';
-    const alt = `${title} — opportunity image`;
+    const alt = altText || `${title} — opportunity image`;
     const imageUrl = safeUrl(field(record, API_FIELDS.image));
     const extraClass = extra ? ` ${extra}` : '';
 
@@ -536,31 +535,64 @@
     return field(r, ['Story', 'Success Story', 'Testimonial', 'Story Text', 'Content', 'Description', 'Outcome', 'Message']);
   }
 
+  // turns **text** into bold; everything else stays plain, safe text
+  function formatRich(text) {
+    return escapeHtml(text).replace(/\*\*([^*]+?)\*\*/g, '<strong>$1</strong>');
+  }
+
   function storyCard(r) {
     const person = field(r, ['Name', 'Person Name', 'Beneficiary Name', 'Author']);
+    const country = field(r, ['Country']);
     const opportunity = field(r, ['Opportunity', 'Opportunity Title', 'Programme', 'Program']);
-    const body = storyBody(r);
-    const photo = scene({ ID: field(r, ['ID']) || storyTitle(r), Title: storyTitle(r) }, 'story-photo');
+    const quote = field(r, ['Quote', 'Pull Quote']);
+    const body = storyBody(r) || field(r, ['Summary', 'Excerpt']) || 'A story from the HOB community.';
+    const alt = field(r, ['Image Alt Text']) || (person ? `Photo of ${person}` : 'HOB community story');
+    const photo = scene(r, 'story-photo', alt);          // uses the Image URL column when there is one
+    const long = body.length > 340;
 
     return `<article class="story-card">
       ${photo}
       <div class="story-card-copy">
         <span class="story-mark" aria-hidden="true">“</span>
         <h2>${escapeHtml(storyTitle(r))}</h2>
-        ${person ? `<p class="story-byline">${escapeHtml(person)}${field(r, ['Country']) ? ` · ${escapeHtml(field(r, ['Country']))}` : ''}</p>` : ''}
+        ${person ? `<p class="story-byline">${escapeHtml(person)}${country ? ` · ${escapeHtml(country)}` : ''}</p>` : ''}
         ${opportunity ? `<p class="story-opportunity">${escapeHtml(opportunity)}</p>` : ''}
-        <p>${escapeHtml(body || field(r, ['Summary', 'Excerpt']) || 'A story from the HOB community.')}</p>
+        ${quote ? `<blockquote class="story-quote">“${escapeHtml(quote)}”</blockquote>` : ''}
+        <p class="story-text${long ? ' is-clamped' : ''}">${formatRich(body)}</p>
+        ${long ? '<button type="button" class="story-toggle" aria-expanded="false">Read more</button>' : ''}
       </div>
     </article>`;
+  }
+
+  function sortStories(list) {
+    const d = (r) => field(r, ['Date', 'Published Date', 'Date Published', 'Date Added']);
+    return list
+      .map((r, i) => ({ r, i }))
+      .sort((a, b) => {
+        const x = d(a.r), y = d(b.r);
+        if (x !== y) return x < y ? 1 : -1;          // newest first
+        return a.i - b.i;
+      })
+      .map((o) => o.r);
   }
 
   function renderStories() {
     const target = $('#storiesCards');
     if (!target) return;
     resetScenes();
+    if (state.errors.stories) {
+      target.innerHTML = '<div class="empty"><strong>Stories could not be loaded right now.</strong><br>Please try again in a few minutes.</div>';
+      return;
+    }
     target.innerHTML = state.stories.length
       ? state.stories.map(storyCard).join('')
       : `<div class="empty"><strong>Success stories are coming soon.</strong><br>When published by HOB, they will appear here.</div>`;
+    $$('.story-toggle', target).forEach((b) => b.addEventListener('click', () => {
+      const p = b.previousElementSibling;
+      const open = p.classList.toggle('is-open');
+      b.textContent = open ? 'Show less' : 'Read more';
+      b.setAttribute('aria-expanded', String(open));
+    }));
   }
 
   function serviceTitle(r) {
@@ -585,8 +617,11 @@
     target.innerHTML = state.services.map((r) => {
       const title = serviceTitle(r);
       const desc = field(r, ['Description', 'Summary', 'Details', 'Service Description', 'Content']);
-      const url = safeUrl(field(r, ['URL', 'Link', 'Service URL', 'Website', 'Booking Link']));
+      const url = safeUrl(field(r, ['URL', 'Link', 'Service URL', 'Website']));
       const photo = scene(r, 'service-photo');
+      const price = field(r, ['Price', 'Fee', 'Cost']);
+      const cta = field(r, ['Button Text', 'Button', 'CTA']) || 'Learn more';
+      const priceHtml = price ? `<p class="service-price">${escapeHtml(price)}</p>` : '';
 
       // Whole card becomes clickable if a URL exists
       if (url) {
@@ -596,7 +631,8 @@
             <div class="service-copy">
               <h2>${escapeHtml(title)}</h2>
               <p>${escapeHtml(desc || 'Learn more about this Hands on Blue service.')}</p>
-              <span class="text-link">Learn more <span aria-hidden="true">↗</span></span>
+              ${priceHtml}
+              <span class="text-link">${escapeHtml(cta)} <span aria-hidden="true">↗</span></span>
             </div>
           </a>`;
       }
@@ -608,6 +644,7 @@
           <div class="service-copy">
             <h2>${escapeHtml(title)}</h2>
             <p>${escapeHtml(desc || 'Learn more about this Hands on Blue service.')}</p>
+            ${priceHtml}
             <span class="text-link is-disabled">Link coming soon</span>
           </div>
         </article>`;
@@ -1029,9 +1066,42 @@
     go(0, true); start();
   }
 
+  // ---- Skeleton placeholders: grey shimmering cards appear instantly while the data loads ----
+  const sk = (cls) => `<div class="sk ${cls}"></div>`;
+  function skeletonHtml(kind, n) {
+    const lines = (...c) => c.map((x) => sk('sk-line ' + x)).join('');
+    const one = {
+      op: `<article class="op-card sk-card" aria-hidden="true">${sk('sk-photo op-card-photo')}<div class="op-card-body">${sk('sk-chip')}${lines('h22 w80', 'w50', '', '', 'w70')}</div></article>`,
+      story: `<article class="story-card sk-card" aria-hidden="true">${sk('sk-photo story-photo')}<div class="story-card-copy">${lines('h22 w60', 'w40', '', '', '', 'w70')}</div></article>`,
+      service: `<article class="service-card sk-card" aria-hidden="true">${sk('sk-photo service-photo')}<div class="service-copy">${lines('h22 w70', '', '', 'w50')}</div></article>`,
+      minute: `<article class="minute-card sk-card" aria-hidden="true">${sk('sk-icon')}<div class="minute-copy" style="flex:1">${lines('w40', 'h22 w70', '', 'w80')}</div></article>`
+    };
+    if (kind === 'detail') return `<div class="detail-shell" aria-hidden="true">${sk('sk-hero')}${sk('sk-block')}${sk('sk-block')}${sk('sk-block')}</div>`;
+    return Array.from({ length: n }, () => one[kind]).join('');
+  }
+
+  function showSkeletons() {
+    const fresh = (type) => { const c = cacheGet(type); return !!(c && Date.now() - c.t < CACHE_MS); };
+    const put = (sel, kind, n, type) => {
+      const el = $(sel);
+      if (!el || fresh(type)) return;   // saved copy exists: the real cards draw immediately
+      el.innerHTML = '<span class="sr-only" role="status">Loading…</span>' + skeletonHtml(kind, n);
+    };
+    put('#featuredCards', 'op', 6, 'opportunities');
+    put('#directoryCards', 'op', 6, 'opportunities');
+    put('#categoryCards', 'op', 6, 'opportunities');
+    put('#savedCards', 'op', 3, 'opportunities');
+    put('#storiesCards', 'story', 4, 'stories');
+    put('#servicesCards', 'service', 4, 'services');
+    put('#minutesCards', 'minute', 4, 'blueminutes');
+    const d = $('#detailRoot');
+    if (d && !fresh('opportunities')) d.innerHTML = skeletonHtml('detail');
+  }
+
   async function init() {
     document.body.dataset.page = location.pathname.split('/').filter(Boolean)[0] || 'home';
     const safe = (fn) => { try { fn(); } catch (e) { console.error(fn.name + ' failed', e); } };
+    safe(showSkeletons);
     safe(setupBrand);
     safe(setupNav);
     safe(setupFooter);
@@ -1041,58 +1111,57 @@
     safe(setupHeroSlider);
 
     const isHome = location.pathname === '/' || location.pathname === '/index.html';
+    const wantsMinutes = !!($('#minutesCards') || isHome);
+    const wantsOps = !!($('#featuredCards') || $('#directoryCards') || $('#categoryCards') || $('#savedCards') || $('#detailRoot'));
+    const wantsStories = !!$('#storiesCards');
+    const wantsServices = !!$('#servicesCards');
 
-    if ($('#minutesCards') || isHome) {
-      try {
-        state.blueMinutes = await fetchFeed('blueminutes');
-      } catch (e) {
-        state.errors.blueMinutes = e.message;
-        state.blueMinutes = [];
-      }
-      renderMinutes();
+    // start every request at the same time instead of one after another
+    const load = (type, key) => fetchFeed(type).catch((e) => { state.errors[key] = e.message; return null; });
+    const jobs = [];
 
-      if (isHome && window.hobOpenBlueMinuteWhenReady) {
-        let seen = false;
-        try { seen = !!sessionStorage.getItem('hobBlueMinuteShown'); } catch (_) {}
-        if (!seen) window.setTimeout(window.hobOpenBlueMinuteWhenReady, 900);
-      }
+    if (wantsMinutes) {
+      jobs.push(load('blueminutes', 'blueMinutes').then((data) => {
+        state.blueMinutes = data || [];
+        renderMinutes();
+        if (isHome && window.hobOpenBlueMinuteWhenReady) {
+          let seen = false;
+          try { seen = !!sessionStorage.getItem('hobBlueMinuteShown'); } catch (_) {}
+          if (!seen) window.setTimeout(window.hobOpenBlueMinuteWhenReady, 900);
+        }
+      }));
     }
 
-    if ($('#featuredCards') || $('#directoryCards') || $('#categoryCards') || $('#savedCards') || $('#detailRoot')) {
-      try {
-        state.opportunities = sortOpportunities(await fetchFeed('opportunities'));
-      } catch (e) {
-        state.errors.opportunities = e.message;
-      }
-
-      if (state.errors.opportunities) {
-        const n = '<div class="notice">Opportunity listings are temporarily unavailable. Please try again soon.</div>';
-        ['#featuredCards', '#directoryCards', '#categoryCards', '#savedCards', '#detailRoot'].forEach((s) => {
-          const el = $(s);
-          if (el) el.innerHTML = n;
-        });
-      } else {
-        renderOpportunityViews();
-      }
+    if (wantsOps) {
+      jobs.push(load('opportunities', 'opportunities').then((data) => {
+        if (data) state.opportunities = sortOpportunities(data);
+        if (!data) {
+          const n = '<div class="notice">Opportunity listings are temporarily unavailable. Please try again soon.</div>';
+          ['#featuredCards', '#directoryCards', '#categoryCards', '#savedCards', '#detailRoot'].forEach((s) => {
+            const el = $(s);
+            if (el) el.innerHTML = n;
+          });
+        } else {
+          renderOpportunityViews();
+        }
+      }));
     }
 
-    if ($('#storiesCards')) {
-      try {
-        state.stories = await fetchFeed('stories');
-      } catch (e) {
-        state.errors.stories = e.message;
-      }
-      renderStories();
+    if (wantsStories) {
+      jobs.push(load('stories', 'stories').then((data) => {
+        state.stories = data ? sortStories(data) : [];
+        renderStories();
+      }));
     }
 
-    if ($('#servicesCards')) {
-      try {
-        state.services = await fetchFeed('services');
-      } catch (e) {
-        state.errors.services = e.message;
-      }
-      renderServices();
+    if (wantsServices) {
+      jobs.push(load('services', 'services').then((data) => {
+        state.services = data || [];
+        renderServices();
+      }));
     }
+
+    await Promise.all(jobs.map((j) => j.catch((e) => console.error('Section failed', e))));
   }
 
   document.addEventListener('DOMContentLoaded', init);

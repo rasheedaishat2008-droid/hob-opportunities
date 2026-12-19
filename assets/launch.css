@@ -1,5 +1,5 @@
 :root{--navy:#062c42;--teal:#087eae;--mint:#e5f6f8;--ink:#142d3a;--muted:#5a707b;--paper:#f4f9fa;--line:#d9e7ea}
-.nav{min-height:68px}.brand{gap:9px}.brand-logo{display:block;height:56px;width:auto;object-fit:contain;border-radius:0;box-shadow:none;background:none}.site-footer .brand-logo{height:62px;width:auto}.brand>span{font-size:15px;font-weight:600;line-height:1.2;white-space:nowrap;padding-left:12px;border-left:1px solid #cfe0e4}.site-footer .brand>span{border-left-color:#ffffff40}.nav-links{gap:14px}.nav-links a[aria-current=page]{color:#087eae;font-weight:800}
+.nav{min-height:68px}.brand{gap:9px}.brand-logo{display:block;height:60px;width:auto;object-fit:contain;border-radius:0;box-shadow:none;background:none}.site-footer .brand-logo{height:64px;width:auto}.brand>span{font-size:15px;font-weight:600;line-height:1.2;white-space:nowrap;padding-left:12px;border-left:1px solid #cfe0e4}.site-footer .brand>span{border-left-color:#ffffff40}.nav-links{gap:14px}.nav-links a[aria-current=page]{color:#087eae;font-weight:800}
 .hero{position:relative;isolation:isolate;overflow:hidden;background:#062b42;padding:70px 0 64px}.hero:before{content:"";position:absolute;z-index:0;inset:0;background-image:linear-gradient(90deg,#031d30f2 0%,#052a40d9 46%,#03243c50 100%),url('/assets/ocean-opportunities-sprite.png?v=20261026-a');background-size:auto,500% 200%;background-position:center,0% 0%;background-repeat:no-repeat}.hero>.wrap{position:relative;z-index:1}.hero-grid{grid-template-columns:minmax(0,1.25fr) minmax(220px,.55fr);gap:34px}.hero h1{max-width:700px;font-family:Georgia,'Times New Roman',serif;font-size:clamp(44px,6.2vw,76px);font-weight:500;letter-spacing:-.04em}.hero p{max-width:650px}.hero .eyebrow{color:#89e3ea}.hero .btn{background:#087eae}.hero-visual{border-color:#c8edf044;background:#06283d55;backdrop-filter:blur(4px)}.visual-orb{height:185px;background-image:linear-gradient(#022a3c12,#022a3c12),url('/assets/ocean-opportunities-sprite.png?v=20261026-a');background-size:auto,500% 200%;background-position:center,100% 0%;background-repeat:no-repeat}.visual-stats div{background:#001c2d8a}.hero-note{max-width:620px}
 .ocean-photo{background-image:url('/assets/ocean-opportunities-sprite.png?v=20261026-a');background-size:500% 200%;background-repeat:no-repeat;background-color:#06324b;background-position:center center}
 .scene-0{background-position:0% 0%}.scene-1{background-position:25% 0%}.scene-2{background-position:50% 0%}.scene-3{background-position:75% 0%}.scene-4{background-position:100% 0%}.scene-5{background-position:0% 100%}.scene-6{background-position:25% 100%}.scene-7{background-position:50% 100%}.scene-8{background-position:75% 100%}.scene-9{background-position:100% 100%}
@@ -204,7 +204,7 @@
 
   /* Brand */
   .brand-logo {
-    height: 38px;
+    height: 40px;
     width: auto;
   }
   .site-footer .brand-logo {
@@ -579,12 +579,12 @@
 .site-header .nav > a[href="/"]:not(.brand--ready)::before {
   content: "";
   display: block;
-  height: 56px;
-  width: 120px;
-  background: url('/assets/hob-opportunities-logo.png?v=20261113-logo') center / contain no-repeat;
+  height: 60px;
+  width: 117px;
+  background: url('/assets/hob-opportunities-logo.png?v=20261220-logo2') center / contain no-repeat;
 }
 @media (max-width: 680px) {
-  .site-header .nav > a[href="/"]:not(.brand--ready)::before { height: 38px; width: 82px; }
+  .site-header .nav > a[href="/"]:not(.brand--ready)::before { height: 40px; width: 78px; }
 }
 
 /* Hide the old HTML menu/footer until the script has built the new ones.
@@ -595,17 +595,42 @@
   visibility: hidden;
   animation: hob-show 0s linear 2s forwards;
 }
-.service-card .tag { display: none; }
 
+/* Listing status labels */
+.card-tags { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+.status-chip { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; letter-spacing: .02em; }
+.status-chip.soon { background: #fff1d6; color: #8a5a00; }
+.status-chip.closed { background: #e8edf0; color: #4b5b64; }
+.op-card.is-closed { opacity: .72; }
+.op-card.is-closed .op-card-photo, .op-card.is-closed .op-photo { filter: grayscale(.6); }
 
-/* Loading skeletons */
-.sk-card{overflow:hidden;border:1px solid var(--line);border-radius:19px;background:#fff}
-.sk{background:linear-gradient(90deg,#e6eef0 25%,#f5f9fa 50%,#e6eef0 75%);background-size:200% 100%;animation:sk-shimmer 1.4s linear infinite;border-radius:4px}
-.sk-image{height:136px;border-radius:0}
-.sk-body{padding:16px}
-.sk-title{height:18px;width:50%;margin-bottom:14px}
-.sk-meta{height:10px;width:30%}
-.sk-line{height:10px;margin-top:14px}
-.sk-short{width:60%}
-@keyframes sk-shimmer{from{background-position:200% 0}to{background-position:-200% 0}}
-@media (prefers-reduced-motion:reduce){.sk{animation:none}}
+/* Service price + button */
+.service-price { margin: 8px 0 0; font-weight: 700; color: #062c42; font-size: 15px; }
+.service-card-link .text-link { font-weight: 700; }
+
+/* Success stories */
+.story-text { margin: 10px 0 0; color: #5f747e; font-size: 14px; line-height: 1.7; white-space: pre-line; }
+.story-text.is-clamped:not(.is-open) { display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; overflow: hidden; }
+.story-toggle { margin-top: 8px; padding: 0; border: 0; background: none; color: #087eae; font-weight: 700; font-size: 13px; cursor: pointer; }
+.story-toggle:hover, .story-toggle:focus-visible { text-decoration: underline; }
+.story-quote { margin: 12px 0 0; padding: 4px 0 4px 14px; border-left: 3px solid #5fd4d0; color: #1d4558; font-family: Georgia, 'Times New Roman', serif; font-size: 17px; font-style: italic; line-height: 1.5; }
+.story-card .story-photo { object-fit: cover; object-position: center 25%; }
+
+/* ===== Skeleton loading placeholders ===== */
+.sk { position: relative; overflow: hidden; background: #e1ecef; border-radius: 8px; }
+.sk::after { content: ""; position: absolute; inset: 0; transform: translateX(-100%); background: linear-gradient(90deg, transparent, rgba(255,255,255,.7), transparent); animation: sk-shimmer 1.3s ease-in-out infinite; }
+@keyframes sk-shimmer { to { transform: translateX(100%); } }
+.sk-card { pointer-events: none; }
+.op-card.sk-card:hover { transform: none; box-shadow: 0 8px 26px #062d4010; }
+.sk-photo { border-radius: 0; width: 100%; }
+.sk-line { height: 12px; margin: 10px 0; }
+.sk-line.h22 { height: 22px; margin: 14px 0 10px; }
+.sk-line.w80 { width: 80%; } .sk-line.w70 { width: 70%; } .sk-line.w60 { width: 60%; } .sk-line.w50 { width: 50%; } .sk-line.w40 { width: 40%; }
+.sk-chip { width: 96px; height: 22px; border-radius: 999px; }
+.sk-icon { width: 48px; height: 48px; flex: 0 0 48px; border-radius: 15px; }
+.sk-hero { height: 360px; border-radius: 22px; }
+.sk-block { height: 96px; border-radius: 16px; margin-top: 12px; }
+/* the plain 'Loading…' text in the HTML shows as a shimmer block until the script draws the cards */
+.loading { position: relative; overflow: hidden; min-height: 140px; border-radius: 16px; background: #e1ecef; color: transparent !important; }
+.loading::after { content: ""; position: absolute; inset: 0; transform: translateX(-100%); background: linear-gradient(90deg, transparent, rgba(255,255,255,.7), transparent); animation: sk-shimmer 1.3s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .sk::after, .loading::after { animation: none; } }
